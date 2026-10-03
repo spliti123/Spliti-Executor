@@ -14,6 +14,8 @@ A Chrome extension that drafts replies on WhatsApp Web and Gmail, and quiets you
 - Each video is judged once and the verdict is remembered. New videos stay hidden until judged, so nothing flashes, and kept videos fade in.
 - One On/Off switch in the popup.
 
+![YouTube home feed before and after Quietly: Shorts, the Gaming chip and off-topic videos are gone](docs/before-after.png)
+
 ## Install
 
 1. Clone or download this repo.
