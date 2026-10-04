@@ -171,6 +171,7 @@ function readChat() {
 const SITE = {
   name: 'whatsapp',
   label: 'WhatsApp',
+  offKey: 'waOff', // the on/off switch in settings (storage.sync)
   refines: [
     ['shorter', '✂️ Shorter'], ['warmer', '\u{1F642} Warmer'], ['formal', '\u{1F454} Formal'],
     ['funnier', '\u{1F602} Funnier'], ['english', '\u{1F310} English'], ['hinglish', '\u{1F310} Hinglish'],

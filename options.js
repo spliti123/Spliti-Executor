@@ -240,19 +240,23 @@ renderWeek(all.stats)
 
 // --- YouTube -----------------------------------------------------------------
 
-// ponytail: kept in storage.sync, not local: yt.js on youtube.com must read it, and local is locked to trusted pages.
-const ytBtn = $('ytToggle')
-function showYt(on) {
-  ytBtn.ariaPressed = String(on)
-  ytBtn.className = on ? 'primary' : ''
-  ytBtn.textContent = on ? 'On' : 'Off'
+// ponytail: kept in storage.sync, not local: the content scripts must read it, and local is locked to trusted pages.
+async function offSwitch(id, key) {
+  const b = $(id)
+  const show = on => {
+    b.ariaPressed = String(on)
+    b.className = on ? 'primary' : ''
+    b.textContent = on ? 'On' : 'Off'
+  }
+  show(!(await chrome.storage.sync.get(key))[key])
+  b.onclick = () => {
+    const on = b.ariaPressed !== 'true'
+    show(on)
+    chrome.storage.sync.set({ [key]: !on }).catch(() => show(!on))
+  }
 }
-showYt(!(await chrome.storage.sync.get('ytOff')).ytOff)
-ytBtn.onclick = () => {
-  const on = ytBtn.ariaPressed !== 'true'
-  showYt(on)
-  chrome.storage.sync.set({ ytOff: !on }).catch(() => showYt(!on))
-}
+await offSwitch('ytToggle', 'ytOff')
+await offSwitch('waToggle', 'waOff')
 
 // What really answered: a router or the fallback can hand the batch to another model.
 function showYtLast(l) {

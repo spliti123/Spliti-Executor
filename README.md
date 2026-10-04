@@ -8,6 +8,7 @@ A Chrome extension that drafts replies on WhatsApp Web and Gmail, and quiets you
 - Press ✨ or `Alt+Shift+S` (`Ctrl+Shift+S` on Mac) to get 3 reply suggestions in your own style. Refine them, then insert one into the message box. Nothing is ever sent for you.
 - Remembers each contact: your notes, plus facts learned from 1:1 chats, each linked to the message it came from. You can switch off learning per chat.
 - Learns your writing style from your own messages, separately for chat and email.
+- An On/Off switch in the popup hides ✨ on WhatsApp Web.
 
 **YouTube**
 - Hides Shorts, games (YouTube Playables, gaming topic chips) and videos that aren't informational or productive, on Home, search results and the watch-page sidebar.

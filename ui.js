@@ -12,6 +12,7 @@ const flat = s => String(s ?? '').normalize('NFC').replace(/[\s️]/g, '')
 let lastInserted = ''
 let busy = false
 let blocked = false
+let off = !!SITE.offKey // hidden until the switch in settings loads
 let lastHeader = null
 let lastTitle = ''
 let changedAt = 0
@@ -61,7 +62,7 @@ function noteChange() {
 }
 
 async function run({ refine = '' } = {}) {
-  if (busy) return
+  if (busy || off) return
   busy = true
   pill.disabled = true
   pill.setAttribute('aria-busy', 'true')
@@ -78,7 +79,7 @@ async function run({ refine = '' } = {}) {
     chat.prompt = askInput.value.replace(/\s+/g, ' ').trim()
     if (refine) Object.assign(chat, { refine, previous: currentChips })
     const res = await ask({ type: 'suggest', chat })
-    if (!SITE.same(chat)) { // you moved on: drop the stale chips
+    if (off || !SITE.same(chat)) { // you moved on, or switched ✨ off: drop the stale chips
       if (status.dataset.kind === 'busy') say('')
       return
     }
@@ -459,6 +460,7 @@ function notice({ key, name, facts }) {
 
 function sync() {
   noteChange()
+  host.style.display = off ? 'none' : '' // switched off in settings
   const box = SITE.composer()
   cmd.hidden = !box || blocked
   host.classList.toggle('dark', isDark(SITE.darkFrom(box)))
@@ -474,6 +476,20 @@ function sync() {
 }
 setInterval(sync, 500) // ponytail: 500 ms poll; MutationObserver + rAF batching if CPU ever shows up
 sync()
+
+// The on/off switch lives in storage.sync: storage.local holds the API key and is locked away from this page.
+if (SITE.offKey) {
+  const setOff = v => {
+    off = !!v
+    hide() // chips and notices from before the switch don't linger
+    closePanel()
+    sync()
+  }
+  chrome.storage.sync.get(SITE.offKey).then(s => setOff(s[SITE.offKey]))
+  chrome.storage.onChanged.addListener((c, area) => {
+    if (area === 'sync' && c[SITE.offKey]) setOff(c[SITE.offKey].newValue)
+  })
+}
 
 // Esc closes our bar only, and only while it is open, so the page doesn't also close the chat or draft.
 addEventListener('keydown', e => {
